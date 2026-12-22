@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: world-one
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: 22.11.0
+      - key: OWNER_EMAIL
+        value: adminadmin200911@gmail.com

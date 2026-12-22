@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1220" />
+<title>WORLD ONE — عالم واحد</title>
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+<!-- ============ AUTH ============ -->
+<section id="auth" class="auth">
+  <div class="auth-bg"></div>
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-mark">W1</div>
+      <div>
+        <h1>WORLD ONE</h1>
+        <p class="brand-sub">عالم واحد مفتوح — العب مع أصحابك من أي مكان</p>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="login">دخول</button>
+      <button class="tab" data-tab="signup">حساب جديد</button>
+    </div>
+
+    <form id="form-login" class="form">
+      <label>الإيميل<input type="email" name="email" autocomplete="email" required placeholder="name@example.com" dir="ltr" /></label>
+      <label>الباسورد<input type="password" name="password" autocomplete="current-password" required placeholder="••••••••" dir="ltr" /></label>
+      <button class="btn primary" type="submit">دخول العالم</button>
+      <p class="err" id="err-login"></p>
+    </form>
+
+    <form id="form-signup" class="form hidden">
+      <label>اسمك في اللعبة<input type="text" name="name" maxlength="20" required placeholder="مثال: سيف" /></label>
+      <label>الإيميل<input type="email" name="email" autocomplete="email" required placeholder="name@example.com" dir="ltr" /></label>
+      <label>الباسورد<input type="password" name="password" autocomplete="new-password" minlength="6" required placeholder="6 حروف على الأقل" dir="ltr" /></label>
+
+      <div class="field">
+        <span class="field-label">لون الشخصية</span>
+        <div class="colors" id="colors">
+          <button type="button" class="swatch active" data-color="#38bdf8" style="--c:#38bdf8"></button>
+          <button type="button" class="swatch" data-color="#f472b6" style="--c:#f472b6"></button>
+          <button type="button" class="swatch" data-color="#facc15" style="--c:#facc15"></button>
+          <button type="button" class="swatch" data-color="#4ade80" style="--c:#4ade80"></button>
+          <button type="button" class="swatch" data-color="#a78bfa" style="--c:#a78bfa"></button>
+          <button type="button" class="swatch" data-color="#fb923c" style="--c:#fb923c"></button>
+          <button type="button" class="swatch" data-color="#f87171" style="--c:#f87171"></button>
+          <button type="button" class="swatch" data-color="#e5e7eb" style="--c:#e5e7eb"></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">الزي</span>
+        <div class="outfits" id="outfits">
+          <button type="button" class="outfit active" data-outfit="explorer">مستكشف</button>
+          <button type="button" class="outfit" data-outfit="trader">تاجر</button>
+          <button type="button" class="outfit" data-outfit="ranger">حارس</button>
+          <button type="button" class="outfit" data-outfit="royal">ملكي</button>
+        </div>
+      </div>
+
+      <button class="btn primary" type="submit">اعمل الحساب وادخل</button>
+      <p class="err" id="err-signup"></p>
+    </form>
+    <p class="foot">اللعبة مجانية بالكامل — نسخة أولى قابلة للعب.</p>
+  </div>
+</section>
+
+<!-- ============ GAME ============ -->
+<section id="game" class="hidden">
+  <div id="scene"></div>
+
+  <header class="hud-top">
+    <div class="pill logo">WORLD ONE</div>
+    <div class="pill"><span class="k">متصل</span><b id="online">0</b></div>
+    <div class="pill"><span class="k">عملات</span><b id="coins">0</b></div>
+    <div class="pill"><span class="k">الوقت</span><b id="clock">--:--</b></div>
+    <div class="spacer"></div>
+    <button class="pill btn-ghost" id="btn-admin" hidden>لوحة المالك</button>
+    <button class="pill btn-ghost" id="btn-sound" title="صوت">🔊</button>
+    <button class="pill btn-ghost" id="btn-logout">خروج</button>
+  </header>
+
+  <aside class="panel quests" id="quests-panel">
+    <h3>المهام</h3>
+    <ul id="quests-list"></ul>
+    <p class="hint">اقرب للمكان المطلوب وبتتسجل لوحدها.</p>
+  </aside>
+
+  <aside class="panel minimap-wrap">
+    <canvas id="minimap" width="180" height="180"></canvas>
+    <div class="mini-legend"><span class="dot city"></span>مدينة <span class="dot forest"></span>غابة <span class="dot desert"></span>صحراء <span class="dot peaks"></span>جبال <span class="dot island"></span>جزيرة</div>
+  </aside>
+
+  <div class="chat" id="chat">
+    <div class="chat-head">
+      <span>الشات العام</span>
+      <button id="chat-toggle" class="btn-mini">—</button>
+    </div>
+    <div class="chat-body" id="chat-body"></div>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-input" maxlength="240" placeholder="اكتب رسالة..." autocomplete="off" />
+      <button type="submit">إرسال</button>
+    </form>
+  </div>
+
+  <div id="announce" class="announce hidden"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <div class="crosshair-hint" id="lock-hint">اضغط على الشاشة للتحكم بالماوس • WASD للحركة • Shift للجري • مسافة للقفز</div>
+
+  <!-- mobile controls -->
+  <div id="touch-ui" class="hidden">
+    <div id="stick" class="stick"><div id="stick-knob" class="knob"></div></div>
+    <button id="btn-jump" class="jump">قفز</button>
+  </div>
+
+  <!-- admin -->
+  <div id="admin" class="admin hidden">
+    <div class="admin-head">
+      <h3>لوحة المالك</h3>
+      <button id="admin-close" class="btn-mini">✕</button>
+    </div>
+    <div class="admin-body">
+      <div class="admin-block">
+        <h4>إعلان لكل اللاعبين</h4>
+        <div class="row">
+          <input id="announce-input" maxlength="200" placeholder="نص الإعلان..." />
+          <button id="announce-send" class="btn small">إرسال</button>
+        </div>
+      </div>
+      <div class="admin-block">
+        <h4>اللاعبون</h4>
+        <div id="admin-list" class="admin-list"></div>
+      </div>
+      <p id="admin-msg" class="hint"></p>
+    </div>
+  </div>
+
+  <div id="loading" class="loading"><div class="spinner"></div><p>بنجهز العالم...</p></div>
+</section>
+
+<script src="/socket.io/socket.io.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

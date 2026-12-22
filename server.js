@@ -153,7 +153,7 @@ const QUESTS = {
   island:  { title: 'استكشف الجزيرة', reward: 25, x: 0, z: 232, r: 42 },
   desert:  { title: 'اعبر الصحراء', reward: 20, x: 205, z: 10, r: 48 },
   peaks:   { title: 'اوصل لقمة الجبال', reward: 30, x: -200, z: -45, r: 45 },
-  city:    { title: 'لف على المدينة', reward: 10, x: 0, z: 0, r: 30 }
+  city:    { title: 'اوصل لباب المدينة الشمالي', reward: 10, x: 0, z: -58, r: 20 }
 };
 function clampWorld(v) { return Math.max(-WORLD.half, Math.min(WORLD.half, Number(v) || 0)); }
 function questDoneHere(quest, x, z) {

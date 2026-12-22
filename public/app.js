@@ -297,7 +297,7 @@ function nameSprite(name, color) {
   c.fillText(name, 256, 66);
   const tex = new THREE.CanvasTexture(cv);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
-  sp.scale.set(6.4, 1.6, 1);
+  sp.scale.set(3.1, 0.78, 1);
   return sp;
 }
 
@@ -336,7 +336,7 @@ function makeAvatar(opts) {
   }
 
   const label = nameSprite(opts.name || '', opts.color || '#8ef0e2');
-  label.position.y = 4.5; g.add(label);
+  label.position.y = 4.35; g.add(label);
   g.userData = { armL, armR, torso, legs, label };
   return g;
 }
@@ -667,7 +667,9 @@ function updateCamera() {
   const dirZ = Math.cos(S.yaw) * Math.cos(S.pitch);
   let dist = baseDist;
   for (let d = 1.5; d <= baseDist; d += 0.5) {
-    if (blocked(S.pos.x + dirX * d, S.pos.z + dirZ * d)) { dist = Math.max(1.4, d - 0.8); break; }
+    const px = S.pos.x + dirX * d, pz = S.pos.z + dirZ * d;
+    const hit = colliders.some((c) => c.hw >= 4 && Math.abs(px - c.x) < c.hw && Math.abs(pz - c.z) < c.hd);
+    if (hit) { dist = Math.max(2.2, d - 0.8); break; }
   }
   const camX = S.pos.x + dirX * dist;
   const camZ = S.pos.z + dirZ * dist;

@@ -148,7 +148,7 @@ function limited(key, max, windowMs) {
 
 /* ---------------- world rules ---------------- */
 const WORLD = { half: 285 };
-const SPAWN = { x: 0, y: 0, z: 8 };
+const SPAWN = { x: 0, y: 0, z: 10 };
 const QUESTS = {
   island:  { title: 'استكشف الجزيرة', reward: 25, x: 0, z: 232, r: 42 },
   desert:  { title: 'اعبر الصحراء', reward: 20, x: 205, z: 10, r: 48 },
@@ -161,7 +161,10 @@ function questDoneHere(quest, x, z) {
   return Math.sqrt(dx * dx + dz * dz) <= quest.r;
 }
 function dayFraction() {
-  return ((Date.now() % DAY_MS) / DAY_MS + 0.25) % 1; // 0 = midnight-ish offset
+  // in-game clock follows real Cairo time (UTC+2), so day and night match the players' day
+  const now = new Date();
+  const minutes = now.getUTCHours() * 60 + now.getUTCMinutes() + 120;
+  return ((minutes % 1440) / 1440);
 }
 
 /* ---------------- app ---------------- */
@@ -231,7 +234,7 @@ app.post('/api/signup', async (req, res) => {
        VALUES ($1,$2,$3,$4,$5,$6,$7,0,$8)
        ON CONFLICT (email) DO NOTHING
        RETURNING id,email,display_name,color,outfit,role,status,coins,quests,x,z`,
-      [email, hashPassword(password), name, color, outfit, role, SPAWN.x, SPAWN.z]
+      [email, hashPassword(password), name, color, outfit, role, SPAWN.x + (Math.random() * 8 - 4), SPAWN.z + (Math.random() * 8 - 4)]
     );
     if (!r.rowCount) return res.status(409).json({ error: 'exists', message: 'الإيميل ده متسجل قبل كده' });
     const u = r.rows[0];

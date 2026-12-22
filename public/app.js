@@ -661,11 +661,17 @@ function updateLocal(dt) {
 }
 
 function updateCamera() {
-  const dist = 7.5;
+  const baseDist = 7.5;
   const height = 3.6 + S.pitch * 4;
-  const camX = S.pos.x + Math.sin(S.yaw) * dist * Math.cos(S.pitch);
-  const camZ = S.pos.z + Math.cos(S.yaw) * dist * Math.cos(S.pitch);
-  camera.position.set(camX, S.pos.y + height, camZ);
+  const dirX = Math.sin(S.yaw) * Math.cos(S.pitch);
+  const dirZ = Math.cos(S.yaw) * Math.cos(S.pitch);
+  let dist = baseDist;
+  for (let d = 1.5; d <= baseDist; d += 0.5) {
+    if (blocked(S.pos.x + dirX * d, S.pos.z + dirZ * d)) { dist = Math.max(1.4, d - 0.8); break; }
+  }
+  const camX = S.pos.x + dirX * dist;
+  const camZ = S.pos.z + dirZ * dist;
+  camera.position.set(camX, S.pos.y + height * (dist / baseDist) + 1.2, camZ);
   camera.lookAt(S.pos.x, S.pos.y + 2.6, S.pos.z);
   if (localAvatar) {
     localAvatar.position.copy(S.pos);
@@ -698,8 +704,8 @@ function updateSky() {
   sunDisc.visible = elev > -0.15;
   moonDisc.position.set(-Math.cos(ang) * r * 0.9, -elev * r * 0.9, -Math.sin(ang) * r * 0.4);
   moonDisc.visible = elev < 0.1;
-  const hh = Math.floor(((S.t % 1) * 24 + 6) % 24);
-  const mm = Math.floor((((S.t * 24 + 6) % 1) * 60));
+  const hh = Math.floor((S.t % 1) * 24);
+  const mm = Math.floor((((S.t % 1) * 24) % 1) * 60);
   el('clock').textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
 }
 

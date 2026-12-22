@@ -172,7 +172,15 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '32kb' }));
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h', index: 'index.html' }));
+app.use(express.static(path.join(__dirname, 'public'), {
+  index: 'index.html',
+  etag: true,
+  setHeaders(res, filePath) {
+    // HTML must never be cached so a deploy is picked up; assets revalidate every load
+    if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-store');
+    else res.setHeader('Cache-Control', 'no-cache');
+  }
+}));
 
 function currentUser(req) {
   const id = readSession(parseCookies(req.headers.cookie)[COOKIE]);

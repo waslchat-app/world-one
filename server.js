@@ -7,7 +7,8 @@ const { Server } = require('socket.io');
 const { Pool } = require('pg');
 
 const PORT = process.env.PORT || 3000;
-const OWNER_EMAIL = (process.env.OWNER_EMAIL || 'adminadmin200911@gmail.com').trim().toLowerCase();
+// The owner is bound to a single account id, never to an email address.
+const OWNER_USER_ID = Number(process.env.OWNER_USER_ID || 0) || null;
 const SESSION_SECRET = process.env.SESSION_SECRET || 'world-one-dev-secret-change-me';
 const DATABASE_URL = process.env.DATABASE_URL || '';
 const COOKIE = 'wo_session';
@@ -211,6 +212,18 @@ app.get('/api/me', async (req, res) => {
   }
 });
 
+/* the bound owner account always carries the owner role, and nobody else can */
+async function assertOwner(u) {
+  if (!OWNER_USER_ID || !u || u.id !== OWNER_USER_ID) return u;
+  if (u.role !== 'owner') {
+    try {
+      await pool.query("UPDATE users SET role='owner' WHERE id=$1", [u.id]);
+      u.role = 'owner';
+    } catch (e) { console.error('[owner]', e.message); }
+  }
+  return u;
+}
+
 function publicUser(u) {
   return {
     id: u.id, email: u.email, name: u.display_name, color: u.color, outfit: u.outfit,
@@ -236,7 +249,7 @@ app.post('/api/signup', async (req, res) => {
   if (password.length < 6) return res.status(400).json({ error: 'password', message: 'الباسورد لازم 6 حروف على الأقل' });
   if (name.length < 2) return res.status(400).json({ error: 'name', message: 'اكتب اسم من حرفين على الأقل' });
   try {
-    const role = email === OWNER_EMAIL ? 'owner' : 'player';
+    const role = 'player'; // owner is granted only by scripts/grant-owner.js + OWNER_USER_ID
     const r = await pool.query(
       `INSERT INTO users (email, password_hash, display_name, color, outfit, role, x, y, z)
        VALUES ($1,$2,$3,$4,$5,$6,$7,0,$8)
@@ -266,6 +279,7 @@ app.post('/api/login', async (req, res) => {
     }
     const u = r.rows[0];
     if (u.status === 'banned') return res.status(403).json({ error: 'banned', message: 'الحساب ده محظور' });
+    await assertOwner(u);
     res.setHeader('Set-Cookie', cookieHeader(signSession(u.id), 60 * 60 * 24 * 30));
     res.json({ user: publicUser(u), quests: QUESTS });
   } catch (e) {
@@ -323,6 +337,7 @@ io.use(async (socket, next) => {
     if (!r.rowCount) return next(new Error('unauthorized'));
     const u = r.rows[0];
     if (u.status === 'banned') return next(new Error('banned'));
+    await assertOwner(u);
     socket.data.user = u;
     next();
   } catch (e) {

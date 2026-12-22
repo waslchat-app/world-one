@@ -8,5 +8,6 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22.11.0
-      - key: OWNER_EMAIL
-        value: adminadmin200911@gmail.com
+      # OWNER_USER_ID is set once the owner account exists (scripts/grant-owner.js prints it)
+      - key: OWNER_USER_ID
+        value: ""
